@@ -1,0 +1,70 @@
+import { chromium, devices } from '@playwright/test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const browser = await chromium.launch({ headless: true });
+try {
+ for (const phone of [false, true]) {
+  const context = await browser.newContext(phone ? { ...devices['Pixel 7'], timezoneId: 'America/Los_Angeles' } : { viewport: { width: 1240, height: 820 }, timezoneId: 'Europe/Berlin' });
+  const page = await context.newPage();
+  const errors=[]; page.on('pageerror', e=>errors.push(e.message));
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));
+  await page.addInitScript(() => localStorage.setItem('daybook-preview-v1', JSON.stringify([{ date: '2026-11-30', title: 'Calendar check', body: 'Keep this note.', updated_at: '' }])));
+  await page.goto(process.env.DAYBOOK_URL || 'http://127.0.0.1:1420');
+  const trigger=page.getByRole('button',{name:'Go to date',exact:true});
+  await trigger.waitFor();
+  assert.equal(await page.locator('input[type=date]').count(),0);
+  await trigger.click();
+  const dialog=page.getByRole('dialog',{name:'Choose a day.'});
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('.calendar-has-note').count(),1);
+  const bounds=await dialog.boundingBox(), size=page.viewportSize();
+  assert.ok(bounds.x>=0 && bounds.y>=0 && bounds.x+bounds.width<=size.width && bounds.y+bounds.height<=size.height,'Calendar fits the viewport');
+  await fs.mkdir('artifacts',{recursive:true});
+  await page.screenshot({path:`artifacts/calendar-${phone?'phone':'desktop'}.png`});
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
+  await trigger.click();
+  await dialog.getByRole('button',{name:/next month/i}).click();
+  await dialog.locator('.rdp-caption_label').filter({hasText:'December 2026'}).waitFor();
+  await dialog.getByLabel('Jump to a date').fill('2024-02-29');
+  await dialog.getByRole('button',{name:'Go',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await trigger.getAttribute('data-date'),'2024-02-29');
+  await page.getByLabel('Note content').fill('Saved before choosing another day.');
+  await trigger.click();
+  await dialog.getByRole('button',{name:'Today',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await trigger.getAttribute('data-date'),'2026-11-30');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('daybook-preview-v1')));
+  assert.equal(saved.find(n=>n.date==='2024-02-29').body,'Saved before choosing another day.');
+  await trigger.click();
+  await dialog.getByLabel('Jump to a date').fill('2026-02-30');
+  await dialog.getByRole('button',{name:'Go',exact:true}).click();
+  await dialog.getByRole('alert').filter({hasText:'Enter a valid date'}).waitFor();
+  assert.equal(await trigger.getAttribute('data-date'),'2026-11-30');
+  await page.keyboard.press('Escape');
+  await trigger.click();
+  await page.mouse.click(5,Math.min(700,size.height-5));
+  await dialog.waitFor({state:'hidden'});
+  // Keyboard selection uses the calendar library, not an OS date control.
+  await trigger.click();
+  const focused=await page.evaluate(()=>document.activeElement?.className);
+  assert.match(focused,/rdp-day_button/);
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter');
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await trigger.getAttribute('data-date'),'2026-11-29');
+  // A disk failure must not dismiss the calendar or discard a draft.
+  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('Calendar save failure');};});
+  await page.getByLabel('Note content').fill('An unsaved thought.');
+  await trigger.click();
+  await dialog.getByRole('button',{name:'Today',exact:true}).click();
+  await dialog.getByRole('alert').filter({hasText:'could not be saved'}).waitFor();
+  assert.equal(await trigger.getAttribute('data-date'),'2026-11-29');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByLabel('Note content').inputValue(),'An unsaved thought.');
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }
+ console.log('PASS: themed calendar, desktop/mobile layout, note markers, month navigation, keyboard, Escape/outside dismissal, leap-day jump, Today, timezone-safe dates, save-before-navigation and failed-save protection.');
+} finally { await browser.close(); }

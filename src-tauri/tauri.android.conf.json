@@ -1,0 +1,7 @@
+{
+  "app": {
+    "windows": [
+      { "label": "main", "title": "Daybook", "visible": true, "backgroundColor": "#faf9f5" }
+    ]
+  }
+}
