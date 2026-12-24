@@ -4,8 +4,8 @@ Version 0.4.0 keeps notes in local SQLite on Windows and Android. Optional sync 
 
 ## Install or update
 
-- Windows: run `releases/Daybook_0.4.0_x64-setup.exe`, closing Daybook normally first.
-- Android: install `releases/Daybook-0.4.0-android-arm64.apk` over the existing app. Do not uninstall first; uninstalling removes its private data.
+- Windows: run [the Windows x64 installer](https://github.com/ahmadalisaim/daybook/releases/download/v0.4.0/Daybook_0.4.0_x64-setup.exe), closing Daybook normally first.
+- Android: install [the signed Android ARM64 APK](https://github.com/ahmadalisaim/daybook/releases/download/v0.4.0/Daybook-0.4.0-android-arm64.apk) over the existing app. Do not uninstall first; uninstalling removes its private data.
 - The Android release supports ARM64 phones running Android 7/API 24 or later.
 - Updates retain the existing databases and note history. Older network pairing settings are ignored. There is no TCP/HTTPS listener in this version.
 

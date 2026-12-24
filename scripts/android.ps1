@@ -6,6 +6,7 @@ if ($Dev) {
     node node_modules/@tauri-apps/cli/tauri.js android dev
     exit $LASTEXITCODE
 }
+New-Item -ItemType Directory -Force .tools/android | Out-Null
 # Merge native output inside cmd so Windows PowerShell does not treat progress on stderr as exceptions.
 & $env:ComSpec /d /c 'node node_modules/@tauri-apps/cli/tauri.js android build --target aarch64 --apk --ci 2>&1' | Tee-Object -FilePath .tools/android/build.log
 $nativeExitCode = $LASTEXITCODE
