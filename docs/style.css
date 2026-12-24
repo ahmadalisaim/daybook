@@ -7,3 +7,11 @@
 @media(prefers-reduced-motion:reduce){.tour-device,.tour-shot,.tour-progress div{transition:none!important;transform:none!important}.sync-link i{animation:none}.tour-stage{position:static!important;height:auto!important}.tour-track{height:auto!important}}
 
 .tour:not(.enhanced) .tour-controls,.tour:not(.enhanced) .tour-progress{display:none}
+
+/* A compact trust row connects the hero to the sage walkthrough. */
+.strip{background:var(--bg);border-top:1px solid var(--line);border-bottom:0}.reassurance{padding:18px 0;gap:12px}.reassurance div{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}.reassurance div+div{border-left:0}.reassurance .trust-mark{display:grid;place-items:center;flex:none;width:24px;height:24px;color:#42684a;background:#e4ebdc;border-radius:50%;font-weight:750;font-size:13px}.reassurance strong{font-size:14px;white-space:nowrap}.reassurance .trust-detail{font-size:12px;color:var(--muted);white-space:nowrap}.tour{padding-top:46px}.tour-intro h2{margin-bottom:13px}.tour-intro p:last-child{margin-bottom:6px}.tour-stage{padding:20px 0 30px}.tour-layout{gap:34px}.tour-figure figcaption{margin-top:12px}
+@media(min-width:1000px) and (min-height:680px) and (prefers-reduced-motion:no-preference){.tour.enhanced .tour-track{--step:42vh;--stage-height:clamp(505px,43vw,620px);height:calc(var(--stage-height) + 4 * var(--step))}.tour.enhanced .tour-stage{top:18px;height:var(--stage-height);min-height:0;padding:16px 0 20px}.tour.enhanced .tour-device{transform:translateY(16px) rotateX(5deg) scale(.98)}.tour.enhanced.in-view .tour-device{transform:none}}
+@media(max-width:999px),(max-height:679px){.tour{padding-top:34px}.tour-stage{padding:16px 0 28px}.tour-layout{gap:18px}.tour-story h3{margin:4px 0 8px}.tour-story p:not(.tour-kicker){margin:0}.tour-controls{margin-top:14px}.tour-progress{margin-top:10px}}
+@media(max-width:760px){.reassurance{gap:8px;padding:12px 0}.reassurance div{flex-direction:column;gap:4px}.reassurance strong{font-size:12px}.reassurance .trust-detail{display:none}.reassurance .trust-mark{width:21px;height:21px;font-size:11px}}
+
+@media(min-width:761px) and (max-width:999px){.reassurance .trust-detail{display:none}}
