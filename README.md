@@ -1,5 +1,7 @@
 # Daybook
 
+[Visit the Daybook website](https://ahmadalisaim.github.io/daybook/)
+
 A private daily journal for Windows and Android. Tauri 2 + React + TypeScript + Rust + SQLite, with offline notes and optional direct Bluetooth sync.
 
 Download [Daybook for Windows x64](https://github.com/ahmadalisaim/daybook/releases/download/v0.4.0/Daybook_0.4.0_x64-setup.exe) or [Daybook for Android ARM64](https://github.com/ahmadalisaim/daybook/releases/download/v0.4.0/Daybook-0.4.0-android-arm64.apk). Android requires version 7 or later. [Release notes and checksums](https://github.com/ahmadalisaim/daybook/releases/tag/v0.4.0).
